@@ -39,10 +39,30 @@ export function getDb(): AppDb | null {
       keepAliveInitialDelay: 10000,
     };
     
-    if (process.env.DB_SSL === "true" || process.env.SSL_MODE?.toUpperCase() === "REQUIRED") {
-      config.ssl = {
-        rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED === "true",
-      };
+    // Managed MySQL providers (Raff, Aiven, PlanetScale, ...) often require TLS
+    // and advertise it as a libmysqlclient-style `?ssl-mode=REQUIRED` query
+    // param. mysql2 does not understand that param, so map it ourselves:
+    // REQUIRED/PREFERRED = encrypt but don't verify the cert, VERIFY_CA /
+    // VERIFY_IDENTITY = encrypt and verify.
+    const sslMode = (
+      urlObj.searchParams.get("ssl-mode") ||
+      urlObj.searchParams.get("ssl_mode") ||
+      process.env.SSL_MODE ||
+      ""
+    ).toUpperCase();
+
+    const sslRequested =
+      process.env.DB_SSL === "true" ||
+      urlObj.searchParams.get("ssl") === "true" ||
+      ["PREFERRED", "REQUIRED", "VERIFY_CA", "VERIFY_IDENTITY"].includes(sslMode);
+
+    if (sslRequested) {
+      const verifyCertificate =
+        process.env.DB_SSL_REJECT_UNAUTHORIZED !== undefined
+          ? process.env.DB_SSL_REJECT_UNAUTHORIZED === "true"
+          : sslMode === "VERIFY_CA" || sslMode === "VERIFY_IDENTITY";
+
+      config.ssl = { rejectUnauthorized: verifyCertificate };
     }
     
     if (!poolInstance) {
