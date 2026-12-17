@@ -1008,6 +1008,7 @@ export default function App() {
                   onBack={() => setActiveTab(collectionReturn)}
                   onClaimed={() => { void handleManualStatsRefresh(); }}
                   onNavigateToHistory={() => { setHistoryFilterRequest("all"); setActiveTab("history"); }}
+                  siteConfig={siteConfig}
                 />
               </motion.div>
             )}

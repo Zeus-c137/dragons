@@ -24,8 +24,12 @@ import clockSvg from "@/src/assets/svg/clock.svg";
 import corn from "@/src/assets/svg/corn.svg";
 import priceTag from "@/src/assets/svg/price-tag.svg";
 import { getMonthlyGenesisArt } from "../utils/monthlyGenesisArt";
+import { fixGitHubImageUrl } from "../utils/imageUtils";
 
 const GROW_SPRING = { type: "spring", duration: 0.5, bounce: 0.15 } as const;
+
+/** Landing-carousel slide (0-3) reused as the hatched chick card backdrop. */
+const CHICK_CARD_SLIDE_INDEX = 0;
 
 /** Distinguishes repeat hatches of the same egg on the farm grid. */
 function formatHatchAge(startDate: string, nowMs: number): string {
@@ -47,6 +51,7 @@ export default function CollectionView({
   products,
   onClaimSuccess,
   onNavigateToHistory,
+  siteConfig,
 }: {
   phone: string;
   onBack?: () => void;
@@ -56,6 +61,7 @@ export default function CollectionView({
   products: SubscriptionItem[];
   onClaimSuccess: (amount: number, balance: number, subId: string, lastClaimedDate: string, status: "active" | "expired", withdrawableBalance?: number, daysFed?: number, deferRefresh?: boolean) => void;
   onNavigateToHistory: () => void;
+  siteConfig?: any;
 }) {
   const { formatCurrency } = useCurrency();
   const prefersReducedMotion = useReducedMotion();
@@ -67,6 +73,16 @@ export default function CollectionView({
   const [swipeDir, setSwipeDir] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const chickMetricArt = getMonthlyGenesisArt(new Date(nowMs)).chick;
+  // Hatched chick card backdrop: reuse the admin-configured landing carousel
+  // art instead of a hardcoded image (slide chosen by CHICK_CARD_SLIDE_INDEX).
+  const chickCardSlideImages = Array.from(new Set(
+    (Array.isArray(siteConfig?.authSlideImages) ? siteConfig.authSlideImages : [])
+      .map((image: unknown) => fixGitHubImageUrl(String(image || "").trim()))
+      .filter(Boolean)
+  ));
+  const chickCardBackdrop = chickCardSlideImages.length > 0
+    ? chickCardSlideImages[CHICK_CARD_SLIDE_INDEX % chickCardSlideImages.length]
+    : "";
   const [feedingId, setFeedingId] = useState<string | null>(null);
   const [shakingRunIds, setShakingRunIds] = useState<string[]>([]);
   const [revealingRunId, setRevealingRunId] = useState<string | null>(null);
@@ -428,9 +444,7 @@ export default function CollectionView({
                 <article key={node.id} data-feed-run-id={node.id} className={`feed-celebration-card overflow-hidden rounded-[20px] border border-[var(--theme-card-border)] bg-[var(--theme-card-bg)] ${shakingRunIds.includes(node.id) ? "is-shaking" : ""}`}>
                   <div
                     className="relative isolate flex aspect-[1.85] items-center justify-center overflow-hidden bg-cover bg-center p-3"
-                    style={{
-                      backgroundImage: `url("https://i.pinimg.com/736x/98/51/02/98510286e9c4a9111bfda2129c80d7a3.jpg")`,
-                    }}
+                    style={chickCardBackdrop ? { backgroundImage: `url("${chickCardBackdrop}")` } : undefined}
                   >
                     <span className="dragon-chicken-art dragon-chicken-art-contained relative z-10" style={{ animationDelay: `${(index % 5) * -0.55}s` }}>
                       <img src={artwork} alt={`${node.itemName} ${mature ? "hen" : "chick"}`} loading="lazy" className={`h-full w-full object-contain${revealingRunId === node.id ? " dragon-hatch-reveal" : ""}`} />
