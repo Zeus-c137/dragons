@@ -31,12 +31,12 @@
   --theme-secondary: #7C75D4;
   --theme-secondary-shadow: #514AA1;
   --theme-on-primary: #252B47;
-  --theme-bg: #F3F2FB;
-  --theme-card-bg: #FCFBFF;
-  --theme-card-border: #D7D4EE;
-  --theme-card-shadow: #E3E1F3;
+  --theme-bg: #F0EFF9;
+  --theme-card-bg: #FDFDFF;
+  --theme-card-border: #D8D4EE;
+  --theme-card-shadow: #E2E0F3;
   --theme-radius: 1.25rem;
-  --theme-text: #211F3A;
+  --theme-text: #1E1B38;
   --theme-text-muted: #5F5B7A;
 }
 
