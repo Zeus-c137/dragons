@@ -51,11 +51,11 @@ export const HUT12_LIGHT: ThemePresetDetails = {
   accentShadow: "#312E81",
   secondary: "#7C75D4",
   secondaryShadow: "#514AA1",
-  bg: "#F3F2FB",
-  cardBg: "#FCFBFF",
-  cardBorder: "#D7D4EE",
-  cardShadow: "#E3E1F3",
-  textColor: "#211F3A",
+  bg: "#F0EFF9",
+  cardBg: "#FDFDFF",
+  cardBorder: "#D8D4EE",
+  cardShadow: "#E2E0F3",
+  textColor: "#1E1B38",
   isDark: false,
 };
 

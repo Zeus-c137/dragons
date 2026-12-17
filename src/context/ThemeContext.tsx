@@ -199,7 +199,7 @@ export const ThemeProvider: React.FC<{
       root.style.setProperty("--theme-on-primary", "#1D1B33");
     } else {
       root.classList.remove("dark");
-      root.style.setProperty("--theme-text-muted", "#5F5B7A");
+      root.style.setProperty("--theme-text-muted", "#585377");
       root.style.setProperty("--theme-on-primary", "#252B47");
     }
     void darkenColor;
